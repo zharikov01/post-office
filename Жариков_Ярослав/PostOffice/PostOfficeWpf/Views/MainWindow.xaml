@@ -1,0 +1,562 @@
+<Window x:Class="PostOfficeWpf.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:PostOfficeWpf"
+        mc:Ignorable="d"
+
+        Title="Почтовое отделение: учет подписки и доставки"
+        Language="ru-RU"
+        Style="{DynamicResource WindowStyle}"
+        Width="1000"
+        Height="600"
+        WindowStartupLocation="CenterScreen">
+
+    <Grid Style="{DynamicResource GridStyle}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- меню приложения: один интерфейс для всех ролей,
+             команды чужих ролей выключены -->
+        <Menu Grid.Row="0"
+              Style="{DynamicResource MainMenuStyle}">
+
+            <MenuItem Style="{DynamicResource MainMenuItemStyle}"
+                      Template="{StaticResource MainMenuTopHeaderTemplate}"
+                      Header="_Файл">
+                <MenuItem Style="{DynamicResource MainMenuItemStyle}"
+                          Header="_Каталог изданий" Command="{Binding CatalogCommand}"/>
+                <Separator Style="{DynamicResource MainMenuSeparatorStyle}"/>
+                <MenuItem Style="{DynamicResource MainMenuItemStyle}"
+                          Header="_Выход" Command="{Binding ExitCommand}"/>
+            </MenuItem>
+
+            <!-- вход по логину и паролю; при запуске - гость -->
+            <MenuItem Style="{DynamicResource MainMenuItemStyle}"
+                      Template="{StaticResource MainMenuTopHeaderTemplate}"
+                      Header="_Вход">
+                <MenuItem Style="{DynamicResource MainMenuItemStyle}"
+                          Header="Войти..." Command="{Binding LoginCommand}"/>
+                <Separator Style="{DynamicResource MainMenuSeparatorStyle}"/>
+                <MenuItem Style="{DynamicResource MainMenuItemStyle}"
+                          Header="Выйти - гость" Command="{Binding LogoutCommand}"/>
+            </MenuItem>
+
+            <MenuItem Style="{DynamicResource MainMenuItemStyle}"
+                      Template="{StaticResource MainMenuTopHeaderTemplate}"
+                      Header="_Подписчик">
+                <MenuItem Style="{DynamicResource MainMenuItemStyle}"
+                          Header="Мои подписки" Command="{Binding MySubscriptionsCommand}"/>
+            </MenuItem>
+
+            <MenuItem Style="{DynamicResource MainMenuItemStyle}"
+                      Template="{StaticResource MainMenuTopHeaderTemplate}"
+                      Header="По_чтальон">
+                <MenuItem Style="{DynamicResource MainMenuItemStyle}"
+                          Header="Мой участок" Command="{Binding MyDistrictCommand}"/>
+            </MenuItem>
+
+            <MenuItem Style="{DynamicResource MainMenuItemStyle}"
+                      Template="{StaticResource MainMenuTopHeaderTemplate}"
+                      Header="_Оператор">
+                <MenuItem Style="{DynamicResource MainMenuItemStyle}"
+                          Header="Новый клиент..." Command="{Binding RegisterSubscriberCommand}"/>
+                <MenuItem Style="{DynamicResource MainMenuItemStyle}"
+                          Header="Оформить подписку..." Command="{Binding CreateSubscriptionCommand}"/>
+                <MenuItem Style="{DynamicResource MainMenuItemStyle}"
+                          Header="Добавить издание в квитанцию..." Command="{Binding AddToReceiptCommand}"/>
+                <MenuItem Style="{DynamicResource MainMenuItemStyle}"
+                          Header="Найти квитанцию..." Command="{Binding FindReceiptCommand}"/>
+                <MenuItem Style="{DynamicResource MainMenuItemStyle}"
+                          Header="Сохранить квитанцию..." Command="{Binding SaveReceiptCommand}"/>
+                <Separator Style="{DynamicResource MainMenuSeparatorStyle}"/>
+                <MenuItem Style="{DynamicResource MainMenuItemStyle}"
+                          Header="Новое издание..." Command="{Binding AddPublicationCommand}"/>
+            </MenuItem>
+
+            <MenuItem Style="{DynamicResource MainMenuItemStyle}"
+                      Template="{StaticResource MainMenuTopHeaderTemplate}"
+                      Header="_Заведующий">
+                <MenuItem Style="{DynamicResource MainMenuItemStyle}"
+                          Header="Принять почтальона..." Command="{Binding HirePostmanCommand}"/>
+                <MenuItem Style="{DynamicResource MainMenuItemStyle}"
+                          Header="Уволить почтальона..." Command="{Binding FirePostmanCommand}"/>
+                <MenuItem Style="{DynamicResource MainMenuItemStyle}"
+                          Header="Участки и почтальоны" Command="{Binding DistrictsCommand}"/>
+                <Separator Style="{DynamicResource MainMenuSeparatorStyle}"/>
+                <MenuItem Style="{DynamicResource MainMenuItemStyle}"
+                          Header="Запрос 1. Издания и экземпляры" Command="{Binding Query01Command}"/>
+                <MenuItem Style="{DynamicResource MainMenuItemStyle}"
+                          Header="Запрос 2. Почтальон по адресу..." Command="{Binding Query02Command}"/>
+                <MenuItem Style="{DynamicResource MainMenuItemStyle}"
+                          Header="Запрос 3. Газеты гражданина..." Command="{Binding Query03Command}"/>
+                <MenuItem Style="{DynamicResource MainMenuItemStyle}"
+                          Header="Запрос 4. Сколько почтальонов работает" Command="{Binding Query04Command}"/>
+                <MenuItem Style="{DynamicResource MainMenuItemStyle}"
+                          Header="Запрос 5. Участок с максимумом экземпляров" Command="{Binding Query05Command}"/>
+                <MenuItem Style="{DynamicResource MainMenuItemStyle}"
+                          Header="Запрос 6. Средний срок подписки" Command="{Binding Query06Command}"/>
+                <Separator Style="{DynamicResource MainMenuSeparatorStyle}"/>
+                <MenuItem Style="{DynamicResource MainMenuItemStyle}"
+                          Header="Справка" Command="{Binding InquiryCommand}"/>
+                <MenuItem Style="{DynamicResource MainMenuItemStyle}"
+                          Header="Отчет о доставке" Command="{Binding ReportCommand}"/>
+                <MenuItem Style="{DynamicResource MainMenuItemStyle}"
+                          Header="Сохранить отчет в PDF..." Command="{Binding SaveReportCommand}"/>
+            </MenuItem>
+
+            <MenuItem Style="{DynamicResource MainMenuItemStyle}"
+                      Template="{StaticResource MainMenuTopHeaderTemplate}"
+                      Header="_Справка">
+                <MenuItem Style="{DynamicResource MainMenuItemStyle}"
+                          Command="{Binding AboutCommand}"
+                          Header="_О программе..."/>
+            </MenuItem>
+        </Menu>
+
+        <!-- рабочая область: вкладки с таблицами -->
+        <TabControl x:Name="TbcMain" Grid.Row="1"
+                    SelectedIndex="{Binding TbcSelectedIndex}"
+                    Style="{DynamicResource TabControlStyle}">
+
+            <!-- 0. каталог изданий -->
+            <TabItem Style="{DynamicResource TabItemStyle}"
+                     Header="Каталог изданий">
+                <DataGrid Style="{DynamicResource DataGridStyle}"
+                          ItemsSource="{Binding Publications}"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          CanUserAddRows="False"
+                          HeadersVisibility="Column">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Индекс" Binding="{Binding PubIndex}" Width="100"
+                                            ElementStyle="{StaticResource CatalogCellTextStyle}"/>
+                        <DataGridTextColumn Header="Название" Binding="{Binding Title}" Width="*"
+                                            ElementStyle="{StaticResource CatalogCellTextStyle}"/>
+                        <DataGridTextColumn Header="Вид" Binding="{Binding PublicationType}" Width="140"
+                                            ElementStyle="{StaticResource CatalogCellTextStyle}"/>
+                        <DataGridTextColumn Header="Цена за месяц, руб." Width="180"
+                                            Binding="{Binding Price, StringFormat={}{0:n2}}"
+                                            ElementStyle="{StaticResource CatalogPriceTextStyle}"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+
+            <!-- 1. мои подписки -->
+            <TabItem Style="{DynamicResource TabItemStyle}"
+                     Header="Мои подписки"
+                     IsEnabled="{Binding IsSignedIn}">
+                <DataGrid Style="{DynamicResource DataGridStyle}"
+                          ItemsSource="{Binding MySubscriptions}"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          CanUserAddRows="False"
+                          HeadersVisibility="Column">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Квитанция" Binding="{Binding ReceiptNumber}" Width="92"/>
+                        <DataGridTextColumn Header="Выдана" Width="82"
+                                            Binding="{Binding IssueDate, StringFormat={}{0:dd.MM.yyyy}}"/>
+                        <DataGridTextColumn Header="Индекс" Binding="{Binding PubIndex}" Width="74"/>
+                        <DataGridTextColumn Header="Издание" Binding="{Binding Title}"/>
+                        <DataGridTextColumn Header="Вид" Binding="{Binding PublicationType}" Width="68"/>
+                        <DataGridTextColumn Header="С" Width="82"
+                                            Binding="{Binding StartDate, StringFormat={}{0:dd.MM.yyyy}}"/>
+                        <DataGridTextColumn Header="По" Width="82"
+                                            Binding="{Binding LastDate, StringFormat={}{0:dd.MM.yyyy}}"/>
+                        <DataGridTextColumn Header="Срок, мес." Binding="{Binding Duration}" Width="84"
+                                            ElementStyle="{DynamicResource NumberCellStyle}"/>
+                        <DataGridTextColumn Header="Экз." Binding="{Binding Copies}" Width="52"
+                                            ElementStyle="{DynamicResource NumberCellStyle}"/>
+                        <DataGridTextColumn Header="Стоимость, руб."
+                                            Binding="{Binding Cost, StringFormat={}{0:n2}}"
+                                            ElementStyle="{DynamicResource NumberCellStyle}"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+
+            <!-- 2. мой участок -->
+            <TabItem Style="{DynamicResource TabItemStyle}"
+                     Header="Мой участок"
+                     IsEnabled="{Binding IsPostman}">
+                <DataGrid Style="{DynamicResource DataGridStyle}"
+                          ItemsSource="{Binding MyHouses}"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          CanUserAddRows="False"
+                          HeadersVisibility="Column">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Участок" Binding="{Binding DistrictNumber}" Width="96"/>
+                        <DataGridTextColumn Header="Улица" Binding="{Binding Street}" Width="312"/>
+                        <DataGridTextColumn Header="Дом" Binding="{Binding Building}" Width="*" MinWidth="110"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+
+            <!-- 3. квитанция: после оформления подписки, добавления издания
+                 или поиска по номеру -->
+            <TabItem Style="{DynamicResource TabItemStyle}"
+                     Header="Квитанция"
+                     IsEnabled="{Binding IsOperator}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- шапка квитанции: номер, дата, подписчик, адрес, общая стоимость -->
+                    <TextBlock Grid.Row="0"
+                               x:Name="TblReceipt"
+                               Style="{DynamicResource TextBlockStyle}"
+                               Text="{Binding ReceiptText}"/>
+
+                    <!-- строки квитанции: что выписано и на какой срок -->
+                    <DataGrid Grid.Row="1"
+                              Style="{DynamicResource DataGridStyle}"
+                              ItemsSource="{Binding ReceiptLines}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserAddRows="False"
+                              HeadersVisibility="Column">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Индекс" Binding="{Binding PubIndex}" Width="88"/>
+                            <DataGridTextColumn Header="Издание" Binding="{Binding Title}" Width="*" MinWidth="198"/>
+                            <DataGridTextColumn Header="Вид" Binding="{Binding PublicationType}" Width="102"/>
+                            <DataGridTextColumn Header="С" Width="100"
+                                                Binding="{Binding StartDate, StringFormat={}{0:dd.MM.yyyy}}"/>
+                            <DataGridTextColumn Header="Срок, мес." Binding="{Binding Duration}" Width="88"
+                                                ElementStyle="{DynamicResource NumberCellStyle}"/>
+                            <DataGridTextColumn Header="Экз." Binding="{Binding Copies}" Width="58"
+                                                ElementStyle="{DynamicResource NumberCellStyle}"/>
+                            <DataGridTextColumn Header="Цена за месяц, руб." Width="150"
+                                                Binding="{Binding Price, StringFormat={}{0:n2}}"
+                                                ElementStyle="{DynamicResource NumberCellStyle}"/>
+                            <DataGridTextColumn Header="Стоимость, руб." Width="128"
+                                                Binding="{Binding Cost, StringFormat={}{0:n2}}"
+                                                ElementStyle="{DynamicResource NumberCellStyle}"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+
+            <!-- 4. участки и почтальоны: после приема и увольнения -->
+            <TabItem Style="{DynamicResource TabItemStyle}"
+                     Header="Участки"
+                     IsEnabled="{Binding IsManager}">
+                <DataGrid Style="{DynamicResource DataGridStyle}"
+                          ItemsSource="{Binding Districts}"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          CanUserAddRows="False"
+                          HeadersVisibility="Column">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Участок" Binding="{Binding Number}"/>
+                        <DataGridTextColumn Header="Почтальон" Binding="{Binding PostmanShortName}" Width="*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+
+            <!-- 5. запросы 1 - 6 и справка: у каждого своя вкладка -->
+            <TabItem Style="{DynamicResource TabItemStyle}"
+                     Header="Запросы"
+                     IsEnabled="{Binding IsManager}">
+                <TabControl x:Name="TbcQueries"
+                            SelectedIndex="{Binding QueryIndex}"
+                            Style="{DynamicResource TabControlStyle}">
+
+                    <!-- 0. запрос 1 -->
+                    <TabItem Style="{DynamicResource TabItemStyle}"
+                             Header="1. Издания">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0"
+                                       Style="{DynamicResource TextBlockStyle}"
+                                       Text="Наименование и количество экземпляров всех изданий, получаемых отделением связи"/>
+
+                            <DataGrid Grid.Row="1"
+                                      Style="{DynamicResource DataGridStyle}"
+                                      ItemsSource="{Binding Query01}"
+                                      AutoGenerateColumns="False"
+                                      IsReadOnly="True"
+                                      CanUserAddRows="False"
+                                      HeadersVisibility="Column">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Индекс" Binding="{Binding PubIndex}" Width="100"/>
+                                    <DataGridTextColumn Header="Название" Binding="{Binding Title}" Width="*" MinWidth="210"/>
+                                    <DataGridTextColumn Header="Вид" Binding="{Binding PublicationType}" Width="140"/>
+                                    <DataGridTextColumn Header="Экземпляров" Binding="{Binding TotalCopies}" Width="160"
+                                                        ElementStyle="{DynamicResource NumberCellStyle}"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
+                    </TabItem>
+
+                    <!-- 1. запрос 2 -->
+                    <TabItem Style="{DynamicResource TabItemStyle}"
+                             Header="2. Почтальон">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0"
+                                       x:Name="TblQuery02"
+                                       Style="{DynamicResource TextBlockStyle}"
+                                       Text="{Binding Query02Caption}"/>
+
+                            <DataGrid Grid.Row="1"
+                                      Style="{DynamicResource DataGridStyle}"
+                                      ItemsSource="{Binding Query02}"
+                                      AutoGenerateColumns="False"
+                                      IsReadOnly="True"
+                                      CanUserAddRows="False"
+                                      HeadersVisibility="Column">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Улица" Binding="{Binding Street}" Width="*"/>
+                                    <DataGridTextColumn Header="Дом" Binding="{Binding Building}" Width="*"/>
+                                    <DataGridTextColumn Header="Участок" Binding="{Binding DistrictNumber}" Width="*"/>
+                                    <DataGridTextColumn Header="Фамилия" Binding="{Binding PostmanSurname}" Width="*"/>
+                                    <DataGridTextColumn Header="Имя" Binding="{Binding PostmanName}" Width="*"/>
+                                    <DataGridTextColumn Header="Отчество" Binding="{Binding PostmanPatronymic}" Width="*"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
+                    </TabItem>
+
+                    <!-- 2. запрос 3 -->
+                    <TabItem Style="{DynamicResource TabItemStyle}"
+                             Header="3. Газеты">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0"
+                                       x:Name="TblQuery03"
+                                       Style="{DynamicResource TextBlockStyle}"
+                                       Text="{Binding Query03Caption}"/>
+
+                            <!-- паспорт и адрес различают полных тезок -->
+                            <DataGrid Grid.Row="1"
+                                      Style="{DynamicResource DataGridStyle}"
+                                      ItemsSource="{Binding Query03}"
+                                      AutoGenerateColumns="False"
+                                      IsReadOnly="True"
+                                      CanUserAddRows="False"
+                                      HeadersVisibility="Column">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Паспорт" Binding="{Binding Passport}" Width="128"/>
+                                    <DataGridTextColumn Header="Адрес" Binding="{Binding Address}" Width="1.3*" MinWidth="224"/>
+                                    <DataGridTextColumn Header="Индекс" Binding="{Binding PubIndex}" Width="88"/>
+                                    <DataGridTextColumn Header="Газета" Binding="{Binding Title}" Width="*" MinWidth="160"/>
+                                    <DataGridTextColumn Header="С" Width="96"
+                                                        Binding="{Binding StartDate, StringFormat={}{0:dd.MM.yyyy}}"/>
+                                    <DataGridTextColumn Header="Срок, мес." Binding="{Binding Duration}" Width="88"
+                                                        ElementStyle="{DynamicResource NumberCellStyle}"/>
+                                    <DataGridTextColumn Header="Экз." Binding="{Binding Copies}" Width="58"
+                                                        ElementStyle="{DynamicResource NumberCellStyle}"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
+                    </TabItem>
+
+                    <!-- 3. запрос 4: одно значение -->
+                    <TabItem Style="{DynamicResource TabItemStyle}"
+                             Header="4. Почтальоны">
+                        <TextBlock x:Name="TblQuery04"
+                                   Style="{DynamicResource TextBlockStyle}"
+                                   Text="{Binding Query04Result}"/>
+                    </TabItem>
+
+                    <!-- 4. запрос 5 -->
+                    <TabItem Style="{DynamicResource TabItemStyle}"
+                             Header="5. Участок">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0"
+                                       Style="{DynamicResource TextBlockStyle}"
+                                       Text="Участки с максимальным количеством экземпляров подписных изданий"/>
+
+                            <DataGrid Grid.Row="1"
+                                      Style="{DynamicResource DataGridStyle}"
+                                      ItemsSource="{Binding Query05}"
+                                      AutoGenerateColumns="False"
+                                      IsReadOnly="True"
+                                      CanUserAddRows="False"
+                                      HeadersVisibility="Column">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Участок" Binding="{Binding DistrictNumber}" Width="98"/>
+                                    <DataGridTextColumn Header="Почтальон" Binding="{Binding PostmanShortName}" Width="*" MinWidth="254"/>
+                                    <DataGridTextColumn Header="Экземпляров" Binding="{Binding TotalCopies}" Width="158"
+                                                        ElementStyle="{DynamicResource NumberCellStyle}"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
+                    </TabItem>
+
+                    <!-- 5. запрос 6 -->
+                    <TabItem Style="{DynamicResource TabItemStyle}"
+                             Header="6. Средний срок">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0"
+                                       Style="{DynamicResource TextBlockStyle}"
+                                       Text="Средний срок подписки по каждому изданию"/>
+
+                            <DataGrid Grid.Row="1"
+                                      Style="{DynamicResource DataGridStyle}"
+                                      ItemsSource="{Binding Query06}"
+                                      AutoGenerateColumns="False"
+                                      IsReadOnly="True"
+                                      CanUserAddRows="False"
+                                      HeadersVisibility="Column">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Индекс" Binding="{Binding PubIndex}" Width="100"/>
+                                    <DataGridTextColumn Header="Название" Binding="{Binding Title}" Width="*" MinWidth="220"/>
+                                    <DataGridTextColumn Header="Вид" Binding="{Binding PublicationType}" Width="140"/>
+                                    <DataGridTextColumn Header="Средний срок, мес." Width="180"
+                                                        Binding="{Binding AvgDuration, StringFormat={}{0:n1}}"
+                                                        ElementStyle="{DynamicResource NumberCellStyle}"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
+                    </TabItem>
+
+                    <!-- 6. справка - на форме -->
+                    <TabItem Style="{DynamicResource TabItemStyle}"
+                             Header="Справка">
+                        <TextBlock x:Name="TblInquiry"
+                                   Style="{DynamicResource TextBlockStyle}">
+                            <Run Text="{Binding InquiryText}"/><Run
+                                Text="{Binding InquiryData.TotalSubscribers, Mode=OneWay, StringFormat='&#x000a;Подписчиков: {0}'}"/><Run
+                                Text="{Binding InquiryData.TotalNewspapers, Mode=OneWay, StringFormat='&#x000a;Газет: {0}'}"/><Run
+                                Text="{Binding InquiryData.TotalMagazines, Mode=OneWay, StringFormat='&#x000a;Журналов: {0}'}"/>
+                        </TextBlock>
+                    </TabItem>
+                </TabControl>
+            </TabItem>
+
+            <!-- 6. отчет о доставке, упорядочен по участкам -->
+            <TabItem Style="{DynamicResource TabItemStyle}"
+                     Header="Отчет о доставке"
+                     IsEnabled="{Binding IsManager}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="60*"/>
+                        <ColumnDefinition Width="40*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- итоги по отделению -->
+                    <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2"
+                               x:Name="TblReport"
+                               Style="{DynamicResource TextBlockStyle}"
+                               Text="{Binding ReportText}"/>
+
+                    <!-- по каждому участку: почтальон и перечень доставляемых изданий -->
+                    <TextBlock Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                               Style="{DynamicResource TextBlockStyle}"
+                               Text="Перечень доставляемых изданий по участкам"/>
+                    <DataGrid Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
+                              Style="{DynamicResource DataGridStyle}"
+                              ItemsSource="{Binding ReportLines}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserAddRows="False"
+                              HeadersVisibility="Column">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Участок" Binding="{Binding DistrictNumber}" Width="84"/>
+                            <DataGridTextColumn Header="Почтальон" Binding="{Binding PostmanShortName}" Width="146"/>
+                            <DataGridTextColumn Header="Индекс" Binding="{Binding PubIndex}" Width="78"/>
+                            <DataGridTextColumn Header="Издание" Binding="{Binding Title}" Width="*" MinWidth="160"/>
+                            <DataGridTextColumn Header="Адрес доставки" Binding="{Binding Address}" Width="1.3*" MinWidth="204"/>
+                            <DataGridTextColumn Header="Срок, мес." Binding="{Binding Duration}" Width="84"
+                                                ElementStyle="{DynamicResource NumberCellStyle}"/>
+                            <DataGridTextColumn Header="Экз." Binding="{Binding Copies}" Width="54"
+                                                ElementStyle="{DynamicResource NumberCellStyle}"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <!-- по каждому изданию на участке: средний срок и сумма экземпляров -->
+                    <TextBlock Grid.Row="3" Grid.Column="0"
+                               Style="{DynamicResource TextBlockStyle}"
+                               Text="Итоги по изданиям на участке"/>
+                    <DataGrid Grid.Row="4" Grid.Column="0"
+                              Style="{DynamicResource DataGridStyle}"
+                              ItemsSource="{Binding ReportPublicationTotals}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserAddRows="False"
+                              HeadersVisibility="Column">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Участок" Binding="{Binding DistrictNumber}" Width="74"/>
+                            <DataGridTextColumn Header="Индекс" Binding="{Binding PubIndex}" Width="76"/>
+                            <DataGridTextColumn Header="Издание" Binding="{Binding Title}" Width="*" MinWidth="142"/>
+                            <DataGridTextColumn Header="Средний срок, мес." Width="148"
+                                                Binding="{Binding AvgDuration, StringFormat={}{0:n1}}"
+                                                ElementStyle="{DynamicResource NumberCellStyle}"/>
+                            <DataGridTextColumn Header="Экз." Binding="{Binding TotalCopies}" Width="58"
+                                                ElementStyle="{DynamicResource NumberCellStyle}"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <!-- по каждому участку: количество различных изданий -->
+                    <TextBlock Grid.Row="3" Grid.Column="1"
+                               Style="{DynamicResource TextBlockStyle}"
+                               Text="Итоги по участкам"/>
+                    <DataGrid Grid.Row="4" Grid.Column="1"
+                              Style="{DynamicResource DataGridStyle}"
+                              ItemsSource="{Binding ReportDistrictTotals}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserAddRows="False"
+                              HeadersVisibility="Column">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Участок" Binding="{Binding DistrictNumber}" Width="76"/>
+                            <DataGridTextColumn Header="Почтальон" Binding="{Binding PostmanShortName}" Width="*" MinWidth="145"/>
+                            <DataGridTextColumn Header="Изданий" Binding="{Binding TotalPublications}" Width="100"
+                                                ElementStyle="{DynamicResource NumberCellStyle}"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+        </TabControl>
+
+        <!-- строка состояния: текущий пользователь и результат команды -->
+        <StatusBar Grid.Row="2"
+                   Style="{DynamicResource StatusBarStyle}">
+            <TextBlock x:Name="TblUser"
+                       Text="{Binding UserText}"
+                       Style="{DynamicResource TextBlockStyle}"
+                       Background="{x:Null}"/>
+            <TextBlock x:Name="TblStatus"
+                       Text="{Binding Status}"
+                       Style="{DynamicResource TextBlockStyle}"
+                       Background="{x:Null}"/>
+        </StatusBar>
+    </Grid>
+</Window>

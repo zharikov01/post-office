@@ -1,0 +1,66 @@
+<Window x:Class="PostOfficeWpf.Views.PublicationWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+
+        Title="Новое издание"
+        Language="ru-RU"
+        Style="{DynamicResource WindowStyle}"
+
+        Width="560"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterScreen">
+
+    <Grid Style="{DynamicResource GridStyle}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="10">
+            <TextBlock Text="Вид издания" Foreground="White" Margin="5 5 5 0"/>
+            <ComboBox x:Name="CbxPubType"
+                      ItemsSource="{Binding PubTypes}"
+                      SelectedItem="{Binding SelectedPubType, UpdateSourceTrigger=PropertyChanged}"
+                      DisplayMemberPath="Name"
+                      Margin="5"/>
+
+            <TextBlock Text="Индекс по каталогу" Foreground="White" Margin="5 5 5 0"/>
+            <TextBox x:Name="TbxPubIndex"
+                     Text="{Binding PubIndex, UpdateSourceTrigger=PropertyChanged}"
+                     Height="25"
+                     Margin="5"/>
+
+            <TextBlock Text="Название" Foreground="White" Margin="5 5 5 0"/>
+            <TextBox x:Name="TbxTitle"
+                     Text="{Binding PubTitle, UpdateSourceTrigger=PropertyChanged}"
+                     Height="25"
+                     Margin="5"/>
+
+            <TextBlock Text="Цена за месяц, руб." Foreground="White" Margin="5 5 5 0"/>
+            <TextBox x:Name="TbxPrice"
+                     Text="{Binding PriceText, UpdateSourceTrigger=PropertyChanged}"
+                     Height="25"
+                     Margin="5"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="1"
+                    Margin="10"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right">
+            <Button Style="{DynamicResource ButtonStyle}"
+                    Content="Добавить"
+                    Width="120"
+                    IsDefault="True"
+                    Click="BtnOk_Click"/>
+            <Button Style="{DynamicResource ButtonStyle}"
+                    Content="Отмена"
+                    Width="120"
+                    IsCancel="True"/>
+        </StackPanel>
+    </Grid>
+</Window>

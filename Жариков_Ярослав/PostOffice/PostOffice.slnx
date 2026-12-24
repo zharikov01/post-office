@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="DbEntitiesContext/DbEntitiesContext.csproj" />
+  <Project Path="PostOfficeWpf/PostOfficeWpf.csproj" />
+</Solution>

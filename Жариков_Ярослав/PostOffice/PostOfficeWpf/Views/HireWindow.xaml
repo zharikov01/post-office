@@ -1,0 +1,55 @@
+<Window x:Class="PostOfficeWpf.Views.HireWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+
+        Title="Прием почтальона на работу"
+        Language="ru-RU"
+        Style="{DynamicResource WindowStyle}"
+
+        Width="620"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterScreen">
+
+    <Grid Style="{DynamicResource GridStyle}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="10">
+            <TextBlock Text="Если у самого загруженного почтальона больше одного участка, один из них передаётся новому. Иначе приём осуществляется без участка."
+                       TextWrapping="Wrap" Foreground="White" Margin="5"/>
+
+            <TextBlock Text="Человек" Foreground="White" Margin="5 5 5 0"/>
+            <ComboBox x:Name="CbxPerson"
+                      ItemsSource="{Binding Candidates}"
+                      SelectedItem="{Binding SelectedPerson, UpdateSourceTrigger=PropertyChanged}"
+                      DisplayMemberPath="FullNamePassport"
+                      Margin="5"/>
+
+            <TextBlock Text="Дата приема" Foreground="White" Margin="5 5 5 0"/>
+            <DatePicker x:Name="DpkHireDate"
+                        Margin="5"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="1"
+                    Margin="10"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right">
+            <Button Style="{DynamicResource ButtonStyle}"
+                    Content="Принять"
+                    Width="120"
+                    IsDefault="True"
+                    Click="BtnOk_Click"/>
+            <Button Style="{DynamicResource ButtonStyle}"
+                    Content="Отмена"
+                    Width="120"
+                    IsCancel="True"/>
+        </StackPanel>
+    </Grid>
+</Window>

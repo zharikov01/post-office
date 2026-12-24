@@ -1,0 +1,31 @@
+<Window x:Class="PostOfficeWpf.Views.AboutWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="О программе" Height="280" Width="420"
+        Language="ru-RU"
+        Icon="/Assets/application.png"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Style="{DynamicResource WindowStyle}">
+    <Grid>
+        <TextBlock TextAlignment="Center"
+                   FontSize="18"
+                   FontWeight="Bold"
+                   Foreground="{DynamicResource AppForeground}"
+                   VerticalAlignment="Center"
+                   HorizontalAlignment="Center">
+            Почта<LineBreak/>
+            Курсовой проект .NET, вариант 1<LineBreak/>
+            Учёт подписки и доставки прессы<LineBreak/>
+            Студент: Жариков Ярослав<LineBreak/>
+            Группа: ПВ521<LineBreak/>
+            <LineBreak/>
+            Нажмите Esc для закрытия
+        </TextBlock>
+
+        <Button Style="{DynamicResource ButtonStyle}" Content="OK" IsCancel="True"
+                HorizontalAlignment="Center" VerticalAlignment="Bottom"
+                Margin="10" Width="80"/>
+    </Grid>
+</Window>
